@@ -1,34 +1,26 @@
 import React from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, ShoppingCart, LogOut } from 'lucide-react';
 
 export default function AdminLayout() {
   const navigate = useNavigate();
 
+  const handleLogout = () => {
+    localStorage.removeItem('isAdmin');
+    navigate('/login');
+  };
+
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', fontFamily: 'sans-serif' }}>
-      <aside style={{ width: '220px', backgroundColor: '#1e293b', color: '#fff', padding: '20px' }}>
-        <h3 style={{ marginBottom: '30px' }}>Nexus Admin</h3>
-        <ul style={{ listStyle: 'none', padding: 0 }}>
-          <li style={{ marginBottom: '15px' }}>
-            <Link to="/admin" style={{ color: '#fff', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <LayoutDashboard size={16} /> Dashboard
-            </Link>
-          </li>
-          <li style={{ marginBottom: '15px' }}>
-            <Link to="#" style={{ color: '#fff', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <ShoppingCart size={16} /> Products
-            </Link>
-          </li>
-          <li style={{ marginTop: '50px' }}>
-            <button onClick={() => { localStorage.removeItem('isAdmin'); navigate('/login'); }} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', padding: 0 }}>
-              <LogOut size={16} /> Logout
-            </button>
-          </li>
-        </ul>
+    <div className="admin-container">
+      <aside className="admin-sidebar">
+        <div className="admin-logo">Nexus Admin</div>
+        <Link to="/admin" className="sidebar-link active">Dashboard</Link>
+        <Link to="/" className="sidebar-link">View Store</Link>
+        <button onClick={handleLogout} className="sidebar-link" style={{ background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
+          Logout
+        </button>
       </aside>
 
-      <main style={{ flex: 1, padding: '30px', backgroundColor: '#f8fafc' }}>
+      <main className="admin-content">
         <Outlet />
       </main>
     </div>

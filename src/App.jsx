@@ -1,8 +1,13 @@
 import React from 'react';
 import AppRouter from './routes/AppRouter';
+import { CartProvider } from './components/CartContext';
 
 function App() {
-  return <AppRouter />;
+  return (
+    <CartProvider>
+      <AppRouter />
+    </CartProvider>
+  );
 }
 
 export default App;

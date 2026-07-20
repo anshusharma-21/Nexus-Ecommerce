@@ -4,6 +4,9 @@ import { Navigate } from 'react-router-dom';
 export default function AuthGuard({ children }) {
   const isAdmin = localStorage.getItem('isAdmin') === 'true';
 
-  
-  return isAdmin ? children : <Navigate to="/login" replace />;
+  if (!isAdmin) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
 }
