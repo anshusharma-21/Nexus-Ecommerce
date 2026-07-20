@@ -1,29 +1,76 @@
-import React from 'react';
-import { Outlet, Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, User } from 'lucide-react';
+import React, { useState } from 'react';
+import { Outlet, Link } from 'react-router-dom';
+import { useCart } from '../components/CartContext';
 
 export default function PublicLayout() {
-  const navigate = useNavigate();
-  const isAdmin = localStorage.getItem('isAdmin') === 'true';
+  const { cart, dispatch } = useCart();
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
-    <div style={{ fontFamily: 'sans-serif', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <nav style={{ display: 'flex', justifyContent: 'space-between', padding: '15px 30px', borderBottom: '1px solid #ddd', backgroundColor: '#fff' }}>
-        <Link to="/" style={{ fontSize: '20px', fontWeight: 'bold', textDecoration: 'none', color: '#000' }}>Nexus Store</Link>
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-          <Link to="/" style={{ textDecoration: 'none', color: '#333' }}>Home</Link>
-          {isAdmin && <Link to="/admin" style={{ textDecoration: 'none', color: 'blue', fontWeight: 'bold' }}>Admin Portal</Link>}
-          <ShoppingBag size={20} style={{ cursor: 'pointer' }} />
-          <User size={20} onClick={() => navigate('/login')} style={{ cursor: 'pointer' }} />
+    <div>
+      <header className="navbar">
+        <Link to="/" className="logo">Nexus Store</Link>
+        <div className="nav-links">
+          <Link to="/" className="nav-link">Home</Link>
+          <button onClick={() => setIsCartOpen(true)} className="cart-btn">
+            🛒 {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
+          </button>
+          <Link to="/login" className="nav-link">Login</Link>
         </div>
-      </nav>
+      </header>
 
-      <main style={{ flex: 1, padding: '30px' }}>
+      {/* Cart Drawer */}
+      {isCartOpen && (
+        <div className="drawer-overlay">
+          <div className="drawer">
+            <div className="drawer-header">
+              <h3>Shopping Cart</h3>
+              <button onClick={() => setIsCartOpen(false)} className="close-btn">✕</button>
+            </div>
+
+            <div className="drawer-items">
+              {cart.length === 0 ? (
+                <p>Your cart is empty.</p>
+              ) : (
+                cart.map(item => (
+                  <div key={item.id} className="cart-item">
+                    <div>
+                      <div className="item-title">{item.name}</div>
+                      <div className="item-price">₹{item.price} x {item.quantity}</div>
+                    </div>
+                    <div className="qty-controls">
+                      <button className="qty-btn" onClick={() => dispatch({ type: 'UPDATE_QUANTITY', payload: { id: item.id, quantity: Math.max(1, item.quantity - 1) } })}>-</button>
+                      <span>{item.quantity}</span>
+                      <button className="qty-btn" onClick={() => dispatch({ type: 'UPDATE_QUANTITY', payload: { id: item.id, quantity: item.quantity + 1 } })}>+</button>
+                      <button className="btn-delete" onClick={() => dispatch({ type: 'REMOVE_FROM_CART', payload: item.id })}>🗑️</button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {cart.length > 0 && (
+              <div className="drawer-footer">
+                <div className="total-row">
+                  <span>Total:</span>
+                  <span>₹{totalPrice}</span>
+                </div>
+                <button className="btn-checkout">Checkout</button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <main className="main-container">
         <Outlet />
       </main>
 
-      <footer style={{ textAlign: 'center', padding: '20px', borderTop: '1px solid #ddd', backgroundColor: '#f9f9f9' }}>
-        &copy; {new Date().getFullYear()} Nexus E-Commerce. All rights reserved.
+      <footer className="footer">
+        © 2026 Nexus E-Commerce. All rights reserved.
       </footer>
     </div>
   );
